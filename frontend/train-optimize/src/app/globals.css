@@ -1,13 +1,17 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
+  --background: #F2EFE7;
   --foreground: #171717;
+  --searchbutton: #48A6A7;
+  --cardbackground: #31363F;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-searchbutton: var(--searchbutton);
+  --color-cardbackground: var(--cardbackground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
