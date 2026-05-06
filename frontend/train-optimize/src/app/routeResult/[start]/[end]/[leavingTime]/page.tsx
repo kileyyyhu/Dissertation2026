@@ -2,25 +2,31 @@
 import RouteSearch from "@/components/routeSearch";
 import WeatherInfo from "@/components/weatherInfo";
 import RouteOptimizeResult from "@/components/routeOptimizeResult";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useParams, useSearchParams } from "next/navigation";
 
 type RouteNode = {
     name: string;
 };
 
 export default function RouteResultPage(){
+    const params = useParams();
+    
+    const start = params.start as string;
+    const end = params.end as string;
+    const leavingTime = params.leavingTime as string;
 
-    // temporary sample route data
-    const [route,setRoute] = useState<RouteNode[]>([]);
+    const [route,setRoute] = useState<RouteNode[]|null>(null);
 
-    async function handleSearchRoute(start: string, end:string, leavingTime: string){
-        try{
-            const res = await fetch ('http://127.0.0.1:8000/api/search/',{
+    useEffect(() => {
+        async function fetchRoute() {
+            if(!start || !end || !leavingTime) return;
+
+            const res = await fetch('http://127.0.0.1:8000/api/search/', {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
                 },
-
                 body: JSON.stringify({
                     start,
                     end,
@@ -29,20 +35,10 @@ export default function RouteResultPage(){
             });
 
             const data = await res.json();
-
-            setRoute(data.route);
-        }catch(err){
-            console.error("Error fetching route: ", err);
+            setRoute(data.route || []);
         }
-        //console.log(start, end, leavingTime);
-
-        //Backend API Here
-        //setRoute([
-            //{name:start},
-            //{name:"Transfer"},
-            //{name:end},
-        //]);
-    }
+        fetchRoute();
+    }, [start, end, leavingTime]);
 
     function handleFindAlternative(){
         console.log("Find alternative route has clicked.");
@@ -54,13 +50,16 @@ export default function RouteResultPage(){
         <main className="min-h-screen flex">
             {/* Route search up, Weather info bottom, ALL LEFT */}
             <div className="w-full max-w-md p-6 flex flex-col gap-1">
-                <RouteSearch onSearch={handleSearchRoute}/>
+                <RouteSearch />
                 <WeatherInfo />    
             </div>
 
             {/* Route optimize result, ALL RIGHT */}
             <div className="w-full max-w-md p-6 flex flex-col gap-1">
-                <RouteOptimizeResult route={route} onFindAlternative={handleFindAlternative}/>
+                <RouteOptimizeResult 
+                    route={route || []} 
+                    onFindAlternative={handleFindAlternative}
+                />
             </div>
         </main>
     );

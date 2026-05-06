@@ -1,14 +1,12 @@
 'use client';
 
-import { useRouter, usePathname, useSearchParams } from "next/navigation";
-
-type Props = {
-    onSearch: (start: string, end: string, leavingTime: string) => void;
-};
-
-export default function RouteSearch({ onSearch }: Props) {
+import { useRouter } from "next/navigation";
 
 
+
+export default function RouteSearch() {
+    const router = useRouter();
+    
     function handleSearch(formData: FormData) {
         const start = formData.get("start")?.toString() || "";
         const end = formData.get("end")?.toString() || "";
@@ -18,9 +16,10 @@ export default function RouteSearch({ onSearch }: Props) {
         // combine hr:min
         const leavingTime = `${hr}:${min}`;
 
-        // update URL
-        //replace(`${pathname}?${params.toString()}`);
-        onSearch(start,end,leavingTime);
+        //onSearch(start,end,leavingTime);
+        router.push(`/routeResult/${encodeURIComponent(start)}/${encodeURIComponent(end)}/${encodeURIComponent(leavingTime)}`
+        );
+        
     }
 
     return(
@@ -40,7 +39,7 @@ export default function RouteSearch({ onSearch }: Props) {
                     <input 
                         name = "start"
                         placeholder="Enter start station"
-                        className="px-3 py-2 round bg-white text-grey outline-none focus:ring-4 focus:ring-searchbutton rounded"
+                        className="px-3 py-2 bg-white text-grey outline-none focus:ring-4 focus:ring-searchbutton rounded"
                     />
                     
                     {/* End location */}
@@ -48,7 +47,7 @@ export default function RouteSearch({ onSearch }: Props) {
                     <input 
                         name = "end"
                         placeholder="Enter end station"
-                        className="px-3 py-2 round bg-white text-grey outline-none focus:ring-4 focus:ring-searchbutton rounded"
+                        className="px-3 py-2 bg-white text-grey outline-none focus:ring-4 focus:ring-searchbutton rounded"
                     />
                     
                     {/* Leaving Time */}
