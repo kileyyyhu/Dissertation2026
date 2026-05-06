@@ -1,4 +1,4 @@
-# Dissertation2026
+# Optimization Train Routes Planning Using Real-Time Train and Weather Data - Dissertation2026 - Yingtong Hu 6845068
 
 
 
@@ -53,9 +53,11 @@ When you're ready to make this README your own, just edit this file and use the 
 Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
 
 ## Name
-Choose a self-explaining name for your project.
+# Optimization Train Routes Planning Using Real-Time Train and Weather Data - Dissertation2026 - Yingtong Hu 6845068
 
 ## Description
+This project provides a commuting web application that allows users to check train availability and the reliability of catching the train during daily travel. Data provided by two API via National Rail and Met Office with their train and weather forecast information. Optimizing route result will display estimated level of delay risk based on weather condition.
+
 Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
 
 ## Badges
@@ -68,6 +70,7 @@ Depending on what you are making, it can be a good idea to include screenshots o
 Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
 
 ## Usage
+This project was developed for academic purposes as part of Yingtong Hu's University of Surrey dissertation.
 Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
 
 ## Support
@@ -88,6 +91,9 @@ Show your appreciation to those who have contributed to the project.
 
 ## License
 For open source projects, say how it is licensed.
+
+## Data source
+This project uses National Rail and Met Office data. Contains public sector information licensed under the Open Government Licence v3.0.
 
 ## Project status
 If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
