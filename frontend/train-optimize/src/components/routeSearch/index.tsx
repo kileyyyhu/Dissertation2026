@@ -7,16 +7,16 @@ type Props = {
 };
 
 export default function RouteSearch({ onSearch }: Props) {
-    const searchParams = useSearchParams();
-    const pathname = usePathname();
-    const { replace } = useRouter();
+
 
     function handleSearch(formData: FormData) {
-        const params = new URLSearchParams(searchParams.toString());
-
         const start = formData.get("start")?.toString() || "";
         const end = formData.get("end")?.toString() || "";
-        const leavingTime = formData.get("time")?.toString() || "";
+
+        const hr = formData.get("hr")?.toString() || "00";
+        const min = formData.get("min")?.toString() || "00";
+        // combine hr:min
+        const leavingTime = `${hr}:${min}`;
 
         // update URL
         //replace(`${pathname}?${params.toString()}`);
