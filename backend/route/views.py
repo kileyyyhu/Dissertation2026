@@ -41,6 +41,9 @@ def route_search(request):
 
     print("RAW START:", start)
     print("RAW END:", end)
+    print("START RAW:",start, "=> CRS", start_crs)
+    print("END RAW:",end, "=> CRS", end_crs)
+    
     return Response({
         "start": start,
         "end": end,

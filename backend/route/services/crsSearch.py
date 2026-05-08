@@ -24,38 +24,76 @@ station_items = [
     and s.get("NLCDESC")
     and s.get("3ALPHA")
     and len(s.get("3ALPHA").strip()) == 3
+
 ]
 
-# Create Common stopwords
-def build_stopwords(station_items, threshold=0.15):
-    counter = Counter()
+def search_stations(query, limit=10):
+    
+    if not query:
+        return []
+    
+    query = query.lower().strip()
 
-    total = len(station_items)
+    query_tokens = normalise(query)
+
+    results = []
 
     for s in station_items:
-        name = s.get("NLCDESC", "")
-        words = set(name.lower().split())
-        counter.update(words)
+        name = s["NLCDESC"]
 
-    stopwords = [
-        word for word, count in counter.items()
-        if count / total > threshold
-    ]
+        if not name:
+            continue
 
-    return stopwords
+        name_l = name.lower()
 
-# Build stopwords
-stopwords = set(build_stopwords(station_items))
+        tokens = normalise(name_l)
+
+        overlap = query_tokens & tokens
+
+        if not overlap and query not in name_l:
+            continue
+
+        base_score = 0
+
+        if query == name_l:
+            base_score += 100
+
+        elif query in name_l:
+            base_score += 20
+
+        if name_l.startswith(query):
+            base_score += 10
+        
+        base_score += len(overlap) * 5
+
+        base_score -= len(tokens) * 0.5
+
+        if " lt" in name_l:
+            base_score -= 50
+
+        results.append((base_score, {
+            "name": name,
+            "crs": s["3ALPHA"]
+        }))
+
+    
+    results.sort(
+        key=lambda x:(
+            -x[0],
+            len(x[1]["name"])
+            )
+    )
+
+    print("SEARCH RESULTS:", results[:5])
+
+        
+    return [r[1] for r in results[:limit]]
 
 # Normalization
 def normalise(text, stopwords = None):
-    if not text: 
-        return set()
+    if not text: return set()
     cleaned = re.sub(r"[^a-z0-9\s]"," ",text.lower())
     tokens = set(cleaned.split())
-
-    if stopwords:
-        tokens = tokens - stopwords
     return tokens
 
 # Matching CRS
@@ -63,34 +101,16 @@ def get_crs(name):
 
     if not name: return None
     
-    input_tokens = normalise(name, stopwords)
-
-    best_match = None
-    best_score = 0
+    name= name.lower().strip()
 
     for s in station_items:
-        station_name = s["NLCDESC"]
+        if s["NLCDESC"] and s["NLCDESC"].lower() == name:
+            return s["3ALPHA"].strip()
+    
+    results = search_stations(name, limit=1)
 
-        if not station_name:
-            continue
-
-        station_tokens = normalise(station_name, stopwords)
-
-        if not station_tokens or not input_tokens:
-            continue
-        
-        overlap = input_tokens & station_tokens
-
-        score = len(overlap) / max(len(station_tokens), 1)
-
-        if station_name.strip().lower() == name.strip().lower():
-            score += 1.5
-
-        if score > best_score:
-            best_score = score
-            best_match = s
-
-    if best_match and best_score >= 0.5:
-        return best_match["3ALPHA"].strip()
-        
+    if results:
+        return results[0]["crs"]
+    
+    
     return None
