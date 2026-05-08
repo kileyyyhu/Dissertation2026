@@ -1,0 +1,21 @@
+{
+    "scenario1": {
+        "GLD": {"WKM": 31.5, "AHT": 17},
+        "WKM": {"ACT": 14, "GLD": 31.5},
+        "ACT": {"VIR": 9.5},
+        "VIR": {"WAT": 54.5},
+        "WAT": {"WOK": 31.2},
+        "WOK": {"GLD": 9},
+        "AHT": {"ACT": 30}
+    },
+
+    "scenario2":{
+        "RDG": {"ACT": 28, "SOU": 52},
+        "ACT": {"WAT": 56, "CLJ": 47},
+        "WAT": {"CLJ": 8.5},
+        "CLJ": {"WOK": 29, "ACT": 47},
+        "WOK": {"AHV": 14, "SOU": 49.5},
+        "AHV": {"ACT": 26},
+        "SOU": {"RDG": 52}
+    }
+}
