@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
-from services.crsSearch import get_crs
-from algorithms.astar import astar
+from .crsSearch import get_crs
+from ..algorithms.astar import astar
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 

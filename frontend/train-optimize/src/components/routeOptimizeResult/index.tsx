@@ -9,6 +9,7 @@ type RouteOptimizeResultProps = {
     onFindAlternative: () => void;
 };
 
+
 export default function RouteOptimizeResult({route, onFindAlternative}:RouteOptimizeResultProps){
     return(
         <div className="flex justify-center items-center w-full">
@@ -26,11 +27,11 @@ export default function RouteOptimizeResult({route, onFindAlternative}:RouteOpti
 
                     <div className="flex flex-col items-start gap-1 text-lg font-bold">
                         {route.map((node,index) => (
-                            <div key={index} className="flex flex-col item-start">
+                            <div key={index} className="flex flex-col items-start">
                                 <span>{node.name}</span>
                                 {index !== route.length-1 && (
                                     <span className="text-white font-bold ml-1">
-                                        ↓
+                                        →
                                     </span>
                                 )}
                             </div>
@@ -38,7 +39,7 @@ export default function RouteOptimizeResult({route, onFindAlternative}:RouteOpti
                     </div>
                 </div>
                 <button 
-                    className="bg-searchbutton ext-white font-semibold py-2 rounded w-full"
+                    className="bg-searchbutton text-white font-semibold py-2 rounded w-full"
                     onClick={onFindAlternative}
                 >
                     Find alternative routes

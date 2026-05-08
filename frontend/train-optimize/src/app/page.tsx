@@ -4,13 +4,13 @@ import RouteSearch from '@/components/routeSearch'
 import { useRouter } from "next/navigation";
 
 const Home = () => {
-
+  
   const router = useRouter();
 
-  function handleSearch(start: string, end:string, leavingTime:string){
+  function handleSearch(start: string, end:string, scenario:string){
     
-    router.push(`/routeResult/${encodeURIComponent(start)}/${encodeURIComponent(end)}/${encodeURIComponent(leavingTime)}`);
-    console.log("Search route: ", start, end, leavingTime);
+    router.push(`/routeResult/${encodeURIComponent(start)}/${encodeURIComponent(end)}?scenario=${scenario}`);
+    console.log("Search route: ", start, end, scenario);
   }
 
   return (

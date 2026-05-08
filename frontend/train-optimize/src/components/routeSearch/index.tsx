@@ -1,23 +1,20 @@
 'use client';
 
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 
 
 export default function RouteSearch() {
+
+    const [scenario, setScenario] = useState("scenario1")
     const router = useRouter();
     
     function handleSearch(formData: FormData) {
         const start = formData.get("start")?.toString() || "";
         const end = formData.get("end")?.toString() || "";
 
-        const hr = formData.get("hr")?.toString() || "00";
-        const min = formData.get("min")?.toString() || "00";
-        // combine hr:min
-        const leavingTime = `${hr}:${min}`;
-
-        //onSearch(start,end,leavingTime);
-        router.push(`/routeResult/${encodeURIComponent(start)}/${encodeURIComponent(end)}/${encodeURIComponent(leavingTime)}`
+        router.push(`/routeResult/${encodeURIComponent(start)}/${encodeURIComponent(end)}?scenario=${scenario}`
         );
         
     }
@@ -49,38 +46,23 @@ export default function RouteSearch() {
                         placeholder="Enter end station"
                         className="px-3 py-2 bg-white text-grey outline-none focus:ring-4 focus:ring-searchbutton rounded"
                     />
-                    
-                    {/* Leaving Time */}
-                    <h2 className="text-white font-semibold">Out</h2>
+
+                    {/* Scenario select */}
+                    <h2 className="text-white font-semibold">Scenario select</h2>
                     <div className="flex gap-2 items-center">
-                        {/* Leaving hour */}
                         <select
-                            name="hr"
-                            className="px-4 py-2 rounded text-black w-1/2 bg-white outline-none focus:ring-4 focus:ring-searchbutton"
+                            name="scenario"
+                            value={scenario}
+                            onChange={(e) => setScenario(e.target.value)}
+                            className="px-4 py-2 rounded w-full text-black bg-white outline-none focus:ring-4 focus:ring-searchbutton"
                         >
-                            {Array.from({ length: 24 }, (_,i) => {
-                                const hr = i.toString().padStart(2,"0");
-                                return (
-                                    <option key = {hr} value = {hr}>
-                                        {hr}
-                                    </option>
-                                );
-                            })}
+                            <option value="scenario1">Scenario 1 (Guildford - Ascot)</option>
+                            <option value="scenario2">Scenario 2 (Southampton - Ascot)</option>
                         </select>
-                        {/* separator : */}
-                        <span className="text-white font-bold text-2xl"> : </span>
-                        {/* Leaving min */}
-                        <select
-                            name="min"
-                            className="px-4 py-2 rounded text-black w-1/2 bg-white outline-none focus:ring-4 focus:ring-searchbutton"
-                        >
-                            {["00", "15", "30", "45"].map((min) => (
-                                <option key = {min} value = {min}>
-                                    {min}
-                                </option>
-                            ))}
-                        </select>
+                            
                     </div>
+
+                    
                     <button
                         type = "submit"
                         className="bg-searchbutton text-white font-semibold py-2 rounded mt-2"
