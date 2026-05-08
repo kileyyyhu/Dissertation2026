@@ -1,15 +1,30 @@
 import json
 import re
+import pandas as pd
 from pathlib import Path
 from difflib import get_close_matches
 from collections import Counter
 
+
+# json file
 BASE_DIR = Path(__file__).resolve().parents[2]
 
-DATA_PATH = BASE_DIR / "data" / "CORPUSExtractStationCRS.json"
+JSON_PATH = BASE_DIR / "data" / "CORPUSExtractStationCRS.json"
 
-with open(DATA_PATH, "r", encoding="utf-8") as f:
+with open(JSON_PATH, "r", encoding="utf-8") as f:
     stations = json.load(f)
+
+# csv file
+CSV_PATH = BASE_DIR / "data" / "NaPTAN_contain_lonlat.csv"
+
+df = pd.read_csv(CSV_PATH)
+
+# Testing print
+#print("CRS START")
+#print("df LOADED", df.shape)
+#print("STOPTYPE")
+#print(df["StopType"].value_counts().head(10))
+
 
 # dataset is inside TIPLOCDATA
     # sample CRS data format
@@ -26,6 +41,39 @@ station_items = [
     and len(s.get("3ALPHA").strip()) == 3
 
 ]
+
+# Select only from rail station RSE
+rail_df = df[df["StopType"] == "RSE"].copy()
+
+rail_df["clean_name"] = (
+    rail_df["CommonName"]
+    .fillna("")
+    .str.lower()
+    .str.replace("rail station", "", regex = False)
+    .str.replace(r"\(.*?\)","", regex = True)
+    .str.strip()
+)
+
+station_by_name = {}
+station_by_token = {}
+
+for _, row in rail_df.iterrows():
+    name = row["clean_name"]
+
+    if not name:
+        continue
+
+    entry = {
+        "name": row["CommonName"],
+        "lat": row["Latitude"],
+        "lon": row["Longitude"],
+        "atco": row["ATCOCode"]
+    }
+
+    station_by_name[name] = entry
+
+    for token in name.split():
+        station_by_token.setdefault(token, []).append(entry)
 
 def search_stations(query, limit=10):
     
@@ -112,5 +160,52 @@ def get_crs(name):
     if results:
         return results[0]["crs"]
     
+    
+    return None
+
+
+
+# Get station name back for location lon lat
+def normalize_station(name):
+    if not name:
+        return ""
+    
+    return (
+        name.lower()
+        .replace("rail station", "")
+        .replace("railway station", "")
+        .replace("station", "")
+        .strip()
+    )
+
+def get_station_name_back(crs):
+    if not crs:
+        return None
+    
+    crs = crs.strip().upper()
+
+    for s in station_items:
+        if s.get("3ALPHA", "").strip().upper() == crs:
+            return s.get("NLCDESC")
+        
+    return None
+    
+# Get station location
+def get_station_location(name):
+    if not name:
+        return None
+    
+    name = normalize_station(name)
+
+    best_match = None
+
+    for key, value in station_by_name.items():
+        key_clean = key.lower()
+
+        if name == key_clean:
+            return value
+        
+        if name in key_clean:
+            return value
     
     return None
