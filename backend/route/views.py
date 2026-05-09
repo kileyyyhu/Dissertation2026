@@ -5,6 +5,11 @@ from rest_framework.response import Response
 
 from .services.crsSearch import get_crs
 from .services.routeService import astar
+from .services.weather_routePath import get_route_weather
+
+from django.views.decorators.csrf import csrf_exempt
+from django.utils.decorators import method_decorator
+
 
 import json
 from pathlib import Path
@@ -39,10 +44,11 @@ def route_search(request):
     
     route = astar(scenario_stations, start_crs, end_crs)
 
-    print("RAW START:", start)
-    print("RAW END:", end)
-    print("START RAW:",start, "=> CRS", start_crs)
-    print("END RAW:",end, "=> CRS", end_crs)
+    # test
+    #print("RAW START:", start)
+    #print("RAW END:", end)
+    #print("START RAW:",start, "=> CRS", start_crs)
+    #print("END RAW:",end, "=> CRS", end_crs)
     
     return Response({
         "start": start,
@@ -58,4 +64,38 @@ def route_search(request):
 def get_scenarios(request):
     return Response({
         "scenarios": list(railNetwork.keys())
+    })
+
+@api_view(["POST"])
+def route_weather_view(request):
+    data = request.data
+
+    start = data.get("start")
+    end = data.get("end")
+    scenario = data.get("scenario", "scenario1")
+
+    start_crs = get_crs(start)
+    end_crs = get_crs(end)
+
+    if not start_crs or not end_crs:
+        return Response({"error": "Invalid station"}, status=400)
+    
+    scenari_stations = railNetwork.get(scenario)
+
+    if not scenari_stations:
+        return Response({"error": "Invalid scenario"}, status=400)
+    
+    route = astar(scenari_stations, start_crs, end_crs)
+
+    if not route:
+        return Response({"error": "Route not found"}, status=404)
+    
+    route_weather = get_route_weather(route)
+
+    return Response({
+        "route": route_weather
+        #"start": start,
+        #"end": end,
+        #"scenario": scenario,
+        #"route": route_weather
     })

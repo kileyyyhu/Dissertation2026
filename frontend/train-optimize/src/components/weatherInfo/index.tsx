@@ -1,22 +1,85 @@
 'use client';
 
-export default function WeatherInfo(){
+import { useEffect, useState } from "react";
+
+
+type Props = {
+    start: string;
+    end: string;
+};
+
+type weather = {
+    temperature?: number;
+
+};
+
+type StationWeather = {
+    crs: string;
+    name: string;
+    lat: number;
+    lon: number;
+    weather: weather;
+};
+
+export default function WeatherInfo({ start, end }:Props){
+
+    const [routeWeather, setRouteWeather] = useState<StationWeather[]>([]);
+
+    useEffect (() => {
+        async function fetchData() {
+            const res = await fetch (
+                "http://127.0.0.1:8000/api/route-weather/", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({start, end}),
+                }
+            );
+
+            if(!res.ok){
+                console.error("API error:", await res.text());
+                return;
+            }
+            
+            const data = await res.json();
+            
+            setRouteWeather(data.route || data);
+        }
+
+        if (start && end) fetchData();
+    },[start,end]);
+
     return(
         <div className="flex justify-center items-center w-full">
             
             {/* Weather Card */}
-            <div className="bg-cardbackground p-8 rounded-2xl w-full max-w-md text-white">
+            <div className="bg-cardbackground p-8 rounded-2xl w-full max-w-md text-white max-h-120 overflow-auto">
                 {/* Title */}
-                <h2 className="text-white text-2xl mb-6 font-bold">Weather Info</h2>
+                <h2 className="text-white text-2xl mb-6 font-bold">Route Weather</h2>
 
                 {/* Location Temperature */}
-                <div className="flex items-center justify-between">
-                    {/* Text */}
-                    <p className="text-3xl text-white font-bold">Test weather</p>
-                </div>
+                <div className="flex flex-col gap-3">
+                    {routeWeather.map((station, i) => (
+                        <div
+                            key={i}
+                            className="p-4 rounded-2xl"
+                        >
+                            {/* station name */}
+                            <p className="text-xl font-semibold">
+                                {station.name} ({station.crs})
+                            </p>
 
-                {/* Weather Icon */}
-                <div></div>
+                            {/* weather info */}
+                            <div className="mt-2 text-s">
+                                <p>
+                                    Temperature: {" "}
+                                    {station.weather?.temperature ?? "N/A"}°C
+                                </p>
+                            </div>
+                        </div>
+                    ))}
+                </div>
 
 
             </div>

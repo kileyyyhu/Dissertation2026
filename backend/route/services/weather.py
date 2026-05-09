@@ -52,7 +52,36 @@ def fetch_weather(lat,lon):
 
         response.raise_for_status()
 
-        return response.json()
-    
+        data = response.json()
+
+        try:
+            rep = data["SiteRep"]["DV"]["Location"]["Period"][0]["Rep"][0]
+
+            return{
+                "temperature": rep.get("T"),
+                "weather_code": rep.get("W"),
+                "wind_speed": rep.get("S"),
+            }
+        except Exception:
+            return {"error": "Invalid weather format"}
     except requests.RequestException as e:
         return {"error": str(e)}
+    
+# MET OFFICE WEATHERE DATA CODES
+WEATHER_CODES = {
+    0: "Clear night",
+    1: "Sunny",
+    2: "Partly cloudy",
+    3: "Partly cloudy",
+    4: "Not used",
+    5: "Mist",
+    6: "Fog",
+    7: "Cloudy",
+    8: "Overcast",
+    9: "Light rain shower",
+    10: "Rain shower",
+    11: "Heavy rain shower",
+    12: "Sleet shower",
+    13: "Snow shower",
+    14: "Thunder shower"
+}

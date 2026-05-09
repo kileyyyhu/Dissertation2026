@@ -14,8 +14,18 @@ def astar(rail_network, start, end):
     g_score = { node: float("inf") for node in rail_network }
     g_score [start] = 0
 
+    visited = set()
+
     while priority_queue:
         current_f, current_node = heapq.heappop(priority_queue)
+
+        if current_node in visited:
+            continue
+
+        visited.add(current_node)
+
+        #test
+        #print("VISITING: ", current_node)
 
         if current_node == end:
             path = []
@@ -27,6 +37,10 @@ def astar(rail_network, start, end):
 
             path.append(start)
             path.reverse()
+
+            #test
+            #print("FINAL PATH: ", path)
+
             return path
             
         for neighbor, cost in rail_network.get(current_node, {}).items():

@@ -1,6 +1,6 @@
 {
     "scenario1": {
-        "GLD": {"AHT": 17,"WAK": 9, "WKM": 31.5},
+        "GLD": {"AHT": 17,"WOK": 9, "WKM": 31.5},
         "WKM": {"ACT": 14, "GLD": 31.5},
         "ACT": {"AHT": 30,"WKM": 14,"VIR": 9.5},
         "VIR": {"ACT": 9.5,"WAT": 54.5},

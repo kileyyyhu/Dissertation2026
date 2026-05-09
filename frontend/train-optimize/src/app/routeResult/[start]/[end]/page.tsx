@@ -71,7 +71,10 @@ export default function RouteResultPage(){
             {/* Route search up, Weather info bottom, ALL LEFT */}
             <div className="w-full max-w-md p-6 flex flex-col gap-1">
                 <RouteSearch />
-                <WeatherInfo />    
+                <WeatherInfo 
+                    start = {start}
+                    end = {end}
+                />    
             </div>
 
             {/* Route optimize result, ALL RIGHT */}
