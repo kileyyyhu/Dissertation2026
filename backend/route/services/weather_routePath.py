@@ -1,29 +1,16 @@
-from .crsSearch import get_station_by_crs
+from .crsSearch import  get_station_location_by_crs
 from .weather import get_cached_weather, fetch_weather
 
 def get_route_weather(route_crs_list):
     route_with_weather = []
 
     for crs in route_crs_list:
-        # test
-        #print("CRS", crs)
 
-        # CRS back to name
-        #name = get_station_name_back(crs)
+        # station get the station lat lon 
+        station = get_station_location_by_crs(crs)
 
         # test
-        #print("NAME: ", name)
-
-        #if not name: 
-            #print(f"MISSING NAME FOR CRS: {crs}")
-            #continue
-
-        # name to station
-        #station = get_station_location(name)
-        station = get_station_by_crs(crs)
-
-        # test
-        print("STATION: ", station)
+        print("STATION GEOGRAPHICAL INFO: ", station)
 
         if not station:
             print(f"MISSING STATION FOR CRS: {crs}")

@@ -19,12 +19,6 @@ CSV_PATH = BASE_DIR / "data" / "NaPTAN_contain_lonlat.csv"
 
 df = pd.read_csv(CSV_PATH)
 
-# Testing print
-#print("CRS START")
-#print("df LOADED", df.shape)
-#print("STOPTYPE")
-#print(df["StopType"].value_counts().head(10))
-
 
 # dataset is inside TIPLOCDATA
     # sample CRS data format
@@ -49,18 +43,18 @@ rail_df["clean_name"] = (
     rail_df["CommonName"]
     .fillna("")
     .str.lower()
-    .str.replace("rail station", "", regex = False)
+    .str.replace(r"[^a-z0-9\s]", " ", regex = True)
+    .str.replace(r"rail station|railway station|station", "", regex = False)
     .str.replace(r"\(.*?\)","", regex = True)
     .str.strip()
 )
 
-station_by_name = {}
 station_by_token = {}
 
 for _, row in rail_df.iterrows():
-    name = row["clean_name"]
+    clean_name = row["clean_name"]
 
-    if not name:
+    if not clean_name:
         continue
 
     entry = {
@@ -70,9 +64,9 @@ for _, row in rail_df.iterrows():
         "atco": row["ATCOCode"]
     }
 
-    station_by_name[name] = entry
+    tokens = clean_name.split()
 
-    for token in name.split():
+    for token in tokens:
         station_by_token.setdefault(token, []).append(entry)
 
 def search_stations(query, limit=10):
@@ -138,7 +132,7 @@ def search_stations(query, limit=10):
     return [r[1] for r in results[:limit]]
 
 # Normalization
-def normalise(text, stopwords = None):
+def normalise(text):
     if not text: return set()
     cleaned = re.sub(r"[^a-z0-9\s]"," ",text.lower())
     tokens = set(cleaned.split())
@@ -178,34 +172,92 @@ def normalize_station(name):
         .strip()
     )
 
-def get_station_name_back(crs):
+#
+input_to_crs = {}
+
+for s in station_items:
+    name = normalize_station(s.get("NLCDESC"))
+    crs = s.get("3ALPHA")
+
+    if name and crs:
+        tokens = frozenset(name.split())
+        input_to_crs[name] = crs.strip().upper()
+
+crs_to_station_name = {}
+
+for _, row in rail_df.iterrows():
+    common_name = normalize_station(row["CommonName"])
+
+    crs = input_to_crs.get(common_name)
+
+    if not crs:
+        continue
+        
+    crs_to_station_name[crs] = {
+        "crs": crs,
+        "name": row["CommonName"],
+        "lat": row["Latitude"],
+        "lon": row["Longitude"],
+        "atco": row["ATCOCode"]
+    }
+
+
+
+
+    
+def get_station_by_crs(crs):
     if not crs:
         return None
     
-    crs = crs.strip().upper()
+    return crs_to_station_name.get(crs.strip().upper())
 
-    for s in station_items:
-        if s.get("3ALPHA", "").strip().upper() == crs:
-            return s.get("NLCDESC")
-        
-    return None
-    
-# Get station location
-def get_station_location(name):
-    if not name:
+
+def get_station_location_by_crs(crs):
+    if not crs:
         return None
     
-    name = normalize_station(name)
+    station = crs_to_station_name.get(crs.strip().upper())
 
-    best_match = None
-
-    for key, value in station_by_name.items():
-        key_clean = key.lower()
-
-        if name == key_clean:
-            return value
-        
-        if name in key_clean:
-            return value
+    if not station:
+        return None
     
-    return None
+    print("TEST this is Location lat & lon: ", "Station name: ", station["name"], station["lat"], station["lon"])
+    return {
+        "crs": crs,
+        "name": station["name"],
+        "lat": station["lat"],
+        "lon": station["lon"],
+    }
+
+#def get_station_name_back(crs):
+#    if not crs:
+#        return None
+    
+#    crs = crs.strip().upper()
+
+#   for s in station_items:
+#        if s.get("3ALPHA", "").strip().upper() == crs:
+#            print("GET STATION BACK: ", s.get("NLCDESC"))
+#            return s.get("NLCDESC")
+    
+#    return None
+    
+# Get station location
+#def get_station_location(name):
+#    if not name:
+#        return None
+    
+#    name = normalize_station(name)
+
+#    best_match = None
+
+#   for key, value in station_by_name.items():
+#        key_clean = key.lower()
+
+#        if name == key_clean:
+#            return value
+        
+#        if name in key_clean:
+#            return value
+    
+#    return None
