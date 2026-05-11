@@ -2,9 +2,6 @@ import json
 import re
 import pandas as pd
 from pathlib import Path
-from difflib import get_close_matches
-from collections import Counter
-
 
 # json file
 BASE_DIR = Path(__file__).resolve().parents[2]
@@ -17,8 +14,14 @@ with open(JSON_PATH, "r", encoding="utf-8") as f:
 # csv file
 CSV_PATH = BASE_DIR / "data" / "NaPTAN_contain_lonlat.csv"
 
-df = pd.read_csv(CSV_PATH)
+df = None
 
+def load_csv():
+    global df
+
+    if df is None:
+        df = pd.read_csv(CSV_PATH, low_memory=False)
+    return df
 
 # dataset is inside TIPLOCDATA
     # sample CRS data format
@@ -37,7 +40,8 @@ station_items = [
 ]
 
 # Select only from rail station RSE
-rail_df = df[df["StopType"] == "RSE"].copy()
+rail_df = load_csv()
+rail_df = rail_df[rail_df["StopType"] == "RSE"].copy()
 
 rail_df["clean_name"] = (
     rail_df["CommonName"]
@@ -49,26 +53,59 @@ rail_df["clean_name"] = (
     .str.strip()
 )
 
+# Get station name back for location lon lat
+# Normalize station name
+def normalize_station(name):
+    if not name:
+        return ""
+    
+    cleaned = (
+        str(name)
+        .lower()
+        .replace("rail station", "")
+        .replace("railway station", "")
+        .replace("station", "")
+    )
+
+    cleaned = re.sub(r"[^a-z0-9\s]", " ", cleaned)
+
+    cleaned = re.sub(r"\s+", " ", cleaned).strip()
+    
+    return cleaned
+    
+
+
 station_by_token = {}
 
-for _, row in rail_df.iterrows():
-    clean_name = row["clean_name"]
+# Build NaPTAN station list
+naptan_station_items = []
 
-    if not clean_name:
+for _, row in rail_df.iterrows():
+    
+    common_name = row["CommonName"]
+
+    if not pd.isna(common_name):
+        continue
+    
+    town = row["Town"] if pd.notna(row["Town"]) else ""
+
+    name = f'{common_name} {town}'.strip()
+
+    if not name:
         continue
 
-    entry = {
-        "name": row["CommonName"],
+    normalized = normalize_station(name)
+
+    naptan_station_items.append({
+        "name": name,
+        "clean": normalized,
+        "tokens": set(normalized.split()),
         "lat": row["Latitude"],
         "lon": row["Longitude"],
         "atco": row["ATCOCode"]
-    }
+    })
 
-    tokens = clean_name.split()
-
-    for token in tokens:
-        station_by_token.setdefault(token, []).append(entry)
-
+# Search CRS from CORPUSE json file
 def search_stations(query, limit=10):
     
     if not query:
@@ -126,9 +163,47 @@ def search_stations(query, limit=10):
             )
     )
 
-    print("SEARCH RESULTS:", results[:5])
+    #print("SEARCH RESULTS:", results[:5])
+    # test
+    print("FINAL SELECTION RESULTS:", results[:1])
+        
+    return [r[1] for r in results[:limit]]
+
+# Search lat/lon geographical data for station
+def search_latlon_stations(query, limit=5):
+
+    if not query:
+        return []
+    
+    query = normalize_station(query)
+
+    query_tokens = set(query.split())
+
+    results = []
+
+    for s in naptan_station_items:
+        overlap = query_tokens & s["tokens"]
+
+        if not overlap and query not in s["clean"]:
+            continue
+
+        score = 0
+
+        if query == s["clean"]:
+            score += 100
+
+        elif query in s["clean"]:
+            score += 20
 
         
+        score +=len(overlap) * 5
+
+        score -= len(s["tokens"]) * 0.5
+
+        results.append((score, s))
+    
+    results.sort(key=lambda x: (-x[0], len(x[1]["name"])))
+    
     return [r[1] for r in results[:limit]]
 
 # Normalization
@@ -138,7 +213,8 @@ def normalise(text):
     tokens = set(cleaned.split())
     return tokens
 
-# Matching CRS
+
+# Matching CRS from CORPUSE
 def get_crs(name):
 
     if not name: return None
@@ -157,50 +233,131 @@ def get_crs(name):
     
     return None
 
+# Matching Common station name from NaPTAN
+def get_csv_station(query):
 
+    results = search_latlon_stations(query, limit =1)
 
-# Get station name back for location lon lat
-def normalize_station(name):
-    if not name:
-        return ""
+    if not results:
+        return None
     
-    return (
-        name.lower()
-        .replace("rail station", "")
-        .replace("railway station", "")
-        .replace("station", "")
-        .strip()
+    best = results[0]
+
+    return {
+        "name": best["name"],
+        "lat": best["lat"],
+        "lon": best["lon"],
+        "atco": best["atco"]
+    }
+
+
+# str -> set of lowercase token
+def tokenize(name):
+    return frozenset(
+        re.sub(r"[^a-z0-9\s]", " ", name.lower()).split()
     )
 
-#
+# CRS -> tokens
+crs_to_tokens = {}
+
+for s in station_items:
+    name = s.get("NLCDESC")
+    crs = s.get("3ALPHA")
+
+    if not name or not crs:
+        continue
+
+    crs_to_tokens[crs.strip().upper()] = normalise(name)
+
+# Normalized station -> CRS
 input_to_crs = {}
 
 for s in station_items:
     name = normalize_station(s.get("NLCDESC"))
+    
     crs = s.get("3ALPHA")
 
     if name and crs:
-        tokens = frozenset(name.split())
+        #tokens = frozenset(name.split())
         input_to_crs[name] = crs.strip().upper()
 
+
+# CRS -> get lat/lon info
 crs_to_station_name = {}
 
 for _, row in rail_df.iterrows():
     common_name = normalize_station(row["CommonName"])
 
+    # exact match    
     crs = input_to_crs.get(common_name)
 
+    best_score = 0
+
+    # closest match
+    if not crs:
+        common_tokens = set(common_name.split())
+
+        best_crs = None
+
+        for json_name, json_crs in input_to_crs.items():
+            json_tokens = set(json_name.split())
+
+            overlap = len(common_tokens & json_tokens)
+
+            score = overlap * 10
+
+            if common_tokens == json_tokens:
+                score += 100
+
+            if common_tokens.issubset(json_tokens):
+                score += 25
+
+            if json_tokens.issubset(common_tokens):
+                score += 25
+
+            # hardcode
+            # Not be able to solve WAT multiple waterloo specific issue
+            if "east" in json_tokens and "east" not in common_tokens:
+                score -= 30
+
+            # hardcode
+            # Not be able to solve WAT multiple waterloo specific issue
+            if "merseyside" in json_tokens and "merseyside" not in common_tokens:
+                score -= 30
+
+            # hardcode
+            # Not be able to solve WAT multiple waterloo specific issue
+            if "london" in json_tokens:
+                score += 20
+            if score > best_score:
+                best_score = score
+                best_crs = json_crs
+        
+        crs = best_crs
+    
+    # if not match any
     if not crs:
         continue
-        
-    crs_to_station_name[crs] = {
+
+
+    candidate = {
         "crs": crs,
         "name": row["CommonName"],
         "lat": row["Latitude"],
         "lon": row["Longitude"],
-        "atco": row["ATCOCode"]
+        "atco": row["ATCOCode"],
+        "score": best_score
     }
 
+    existing = crs_to_station_name.get(crs)
+
+    if (existing is None) or (best_score > existing.get("score", -1)):
+
+        crs_to_station_name[crs] = candidate
+
+
+
+        
 
 
 
@@ -221,43 +378,9 @@ def get_station_location_by_crs(crs):
     if not station:
         return None
     
-    print("TEST this is Location lat & lon: ", "Station name: ", station["name"], station["lat"], station["lon"])
-    return {
-        "crs": crs,
-        "name": station["name"],
-        "lat": station["lat"],
-        "lon": station["lon"],
-    }
+    result = station.copy()
+    result.pop("score", None)
 
-#def get_station_name_back(crs):
-#    if not crs:
-#        return None
+    print("TEST HERE", "Station name: ", station["name"], station["lat"], station["lon"])
     
-#    crs = crs.strip().upper()
-
-#   for s in station_items:
-#        if s.get("3ALPHA", "").strip().upper() == crs:
-#            print("GET STATION BACK: ", s.get("NLCDESC"))
-#            return s.get("NLCDESC")
-    
-#    return None
-    
-# Get station location
-#def get_station_location(name):
-#    if not name:
-#        return None
-    
-#    name = normalize_station(name)
-
-#    best_match = None
-
-#   for key, value in station_by_name.items():
-#        key_clean = key.lower()
-
-#        if name == key_clean:
-#            return value
-        
-#        if name in key_clean:
-#            return value
-    
-#    return None
+    return result
