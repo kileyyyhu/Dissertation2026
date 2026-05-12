@@ -2,6 +2,7 @@ import json
 import re
 import pandas as pd
 from pathlib import Path
+from urllib.parse import unquote
 
 # json file
 BASE_DIR = Path(__file__).resolve().parents[2]
@@ -84,7 +85,7 @@ for _, row in rail_df.iterrows():
     
     common_name = row["CommonName"]
 
-    if not pd.isna(common_name):
+    if pd.isna(common_name):
         continue
     
     town = row["Town"] if pd.notna(row["Town"]) else ""
@@ -105,6 +106,11 @@ for _, row in rail_df.iterrows():
         "atco": row["ATCOCode"]
     })
 
+# test 
+# hardcode to select, issue half solved
+priority_high = {"central", "main", "city", "junction"}
+priority_low = {"docks", "quay", "harbour", "port"}
+
 # Search CRS from CORPUSE json file
 def search_stations(query, limit=10):
     
@@ -114,7 +120,7 @@ def search_stations(query, limit=10):
     query = query.lower().strip()
 
     query_tokens = normalise(query)
-
+    
     results = []
 
     for s in station_items:
@@ -129,9 +135,30 @@ def search_stations(query, limit=10):
 
         overlap = query_tokens & tokens
 
-        if not overlap and query not in name_l:
-            continue
+        priority_bonus = 0
 
+        for t in tokens:
+            if t in priority_high:
+                priority_bonus += 15
+            if t in priority_low:
+                priority_bonus -= 10
+                
+
+        if not overlap:
+            continue
+        
+        # Multi-word case
+        if len(query_tokens) > 1:
+            if not query_tokens.issubset(tokens):
+                continue
+
+        if len(query_tokens) == 1:
+            if len(overlap) == 0:
+                continue
+        else:
+            if len(overlap) == 0 and query not in name_l:
+                continue
+        
         base_score = 0
 
         if query == name_l:
@@ -145,10 +172,23 @@ def search_stations(query, limit=10):
         
         base_score += len(overlap) * 5
 
+        if query_tokens == tokens:
+            base_score += 100
+
+        elif query_tokens.issubset(tokens):
+            base_score += 50
+
+        elif len(query_tokens) > 1:
+            base_score += 40
+
+        base_score += priority_bonus
+
         base_score -= len(tokens) * 0.5
 
+        # hardcode part issues cannot be solved
         if " lt" in name_l:
             base_score -= 50
+        
 
         results.append((base_score, {
             "name": name,
@@ -163,7 +203,7 @@ def search_stations(query, limit=10):
             )
     )
 
-    #print("SEARCH RESULTS:", results[:5])
+    print("SEARCH RESULTS:", results[:5])
     # test
     print("FINAL SELECTION RESULTS:", results[:1])
         
@@ -186,6 +226,9 @@ def search_latlon_stations(query, limit=5):
 
         if not overlap and query not in s["clean"]:
             continue
+        
+        if len(overlap) == 1 and len(query_tokens) > 1:
+            continue
 
         score = 0
 
@@ -204,6 +247,7 @@ def search_latlon_stations(query, limit=5):
     
     results.sort(key=lambda x: (-x[0], len(x[1]["name"])))
     
+    
     return [r[1] for r in results[:limit]]
 
 # Normalization
@@ -219,7 +263,9 @@ def get_crs(name):
 
     if not name: return None
     
-    name= name.lower().strip()
+    name= unquote(name)
+
+    name = normalize_station(name)
 
     for s in station_items:
         if s["NLCDESC"] and s["NLCDESC"].lower() == name:
@@ -230,6 +276,8 @@ def get_crs(name):
     if results:
         return results[0]["crs"]
     
+    # test
+    print("CRS NOT FOUND FOR THIS STATION:", name)
     
     return None
 

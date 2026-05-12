@@ -21,6 +21,15 @@ export default function RouteResultPage(){
     const scenario = searchParams.get("scenario")
     const [route,setRoute] = useState<RouteNode[]>([]);
 
+    // Route Image
+    const scenarioImagesMap: Record<string, string> ={
+        scenario1: "/rail_network_graph1.png",
+        scenario2: "/rail_network_graph2.png"
+    };
+
+    // Select Image
+    const scenarioImages = scenarioImagesMap[scenario ?? "scenario1"];
+
     useEffect(() => {
         async function fetchRoute() {
             if(!start || !end ) {
@@ -74,15 +83,26 @@ export default function RouteResultPage(){
                 <WeatherInfo 
                     start = {start}
                     end = {end}
+                    scenario = {scenario || "scenario1"}
                 />    
             </div>
 
             {/* Route optimize result, ALL RIGHT */}
-            <div className="w-full max-w-md p-6 flex flex-col gap-1">
+            <div className="w-full max-w-md p-6 flex flex-col gap-3">
                 <RouteOptimizeResult 
                     route={route} 
                     onFindAlternative={handleFindAlternative}
                 />
+
+                {scenarioImages && (
+                    <div className="w-full">
+                        <img
+                            src = {scenarioImages}
+                            alt = {`Scenario ${scenario}`}
+                            className="w-full h-auto object-contain"
+                        />
+                    </div>
+                )}
             </div>
         </main>
     );

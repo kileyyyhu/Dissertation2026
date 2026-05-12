@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 type Props = {
     start: string;
     end: string;
+    scenario: string;
 };
 
 type weather = {
@@ -21,7 +22,7 @@ type StationWeather = {
     weather: weather;
 };
 
-export default function WeatherInfo({ start, end }:Props){
+export default function WeatherInfo({ start, end, scenario }:Props){
 
     const [routeWeather, setRouteWeather] = useState<StationWeather[]>([]);
 
@@ -33,10 +34,13 @@ export default function WeatherInfo({ start, end }:Props){
                     headers: {
                         "Content-Type": "application/json",
                     },
-                    body: JSON.stringify({start, end}),
+                    body: JSON.stringify({start, end, scenario}),
                 }
             );
 
+            // test
+            console.log("WEATHER SCENARIO IS:", scenario)
+            
             if(!res.ok){
                 console.error("API error:", await res.text());
                 return;
