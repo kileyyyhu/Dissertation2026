@@ -25,6 +25,30 @@ WEATHER_CODES = {
     14: "Thunder shower"
 }
 
+# Low: 1
+# Medium: 2
+# High: 3
+
+# weather_condition_id : level of impact
+# based on WEATHER_CODES
+# impact level based on report
+weather_risk_map = {
+    0: 1,
+    1: 1,
+    2: 1,
+    3: 1,
+    5: 1,
+    6: 2,
+    7: 2,
+    8: 2,
+    9: 2,
+    10: 2,
+    11: 3,
+    12: 3,
+    13: 3,
+    14: 3
+}
+
 def parse_weather(data):
     try:
         ts = data["features"][0]["properties"]["timeSeries"][0]
@@ -80,4 +104,18 @@ def fetch_weather(lat,lon):
         return{"error": res.text}
     
     return res.json()
+
+def get_station_weather_risk_map(station_coordinates):
+    station_risk = {}
+
+    for station, (lat,lon) in station_coordinates.items():
+        weather = get_cached_weather(lat,lon, fetch_weather)
+
+        condition_code = weather.get("condition_code")
+
+        risk = weather_risk_map.get(condition_code, 1)
+
+        station_risk[station] = risk
+
+        return station_risk
 
