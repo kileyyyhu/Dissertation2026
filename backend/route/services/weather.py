@@ -66,7 +66,7 @@ def parse_weather(data):
     
 def get_cached_weather(lat, lon, fetch_function):
 
-    key = f"{round(lat,4)},{round(lon,4)}"
+    key = f"{round(lat,3)},{round(lon,3)}"
 
     now = time.time()
 
@@ -111,11 +111,13 @@ def get_station_weather_risk_map(station_coordinates):
     for station, (lat,lon) in station_coordinates.items():
         weather = get_cached_weather(lat,lon, fetch_weather)
 
-        condition_code = weather.get("condition_code")
-
-        risk = weather_risk_map.get(condition_code, 1)
+        if not isinstance(weather, dict):
+            risk = 1
+        else:
+            condition_code = weather.get("condition_code")
+            risk = weather_risk_map.get(condition_code, 1)
 
         station_risk[station] = risk
 
-        return station_risk
+    return station_risk
 
