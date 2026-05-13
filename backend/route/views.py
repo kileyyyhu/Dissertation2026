@@ -39,12 +39,6 @@ def route_search(request):
         return Response({"error": "Invalid scenario"}, status=400)
     
     route = astar(scenario_stations, start_crs, end_crs)
-
-    # test
-    #print("RAW START:", start)
-    #print("RAW END:", end)
-    #print("START RAW:",start, "=> CRS", start_crs)
-    #print("END RAW:",end, "=> CRS", end_crs)
     
     return Response({
         "start": start,
@@ -70,10 +64,6 @@ def route_weather_view(request):
     end = data.get("end")
 
     scenario = data.get("scenario", "scenario1").strip().lower()
-    
-    # test debug purpose
-    #print("SCENARIO SELECT: ", scenario)
-    #print("AVAILABLE SCENARIOs: ", railNetwork.keys())
 
     start_crs = get_crs(start)
     end_crs = get_crs(end)
@@ -90,18 +80,6 @@ def route_weather_view(request):
             "received": scenario
         }, status=400)
     
-    # test debug print
-    #print("START CRS", start_crs)
-    #print("END CRS", end_crs)
-
-    #print("START EXISTS", start_crs in scenario_stations)
-    #print("END EXISTS", end_crs in scenario_stations)
-
-    #if(start_crs in scenario_stations):
-        #print("START CONNECTIONS:", scenario_stations[start_crs])
-    
-    #if(end_crs in scenario_stations):
-        #print("END CONNECTIONS", scenario_stations[end_crs])
 
     route = astar(scenario_stations, start_crs, end_crs)
 

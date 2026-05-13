@@ -1,7 +1,5 @@
 import requests
 import os
-from functools import lru_cache
-from datetime import datetime, timezone
 
 api_key = os.getenv("MET_OFFICE_API_KEY")
 
@@ -27,5 +25,5 @@ def get_weather(lat,lon):
         "/point/hourly",
         latitude=lat,
         longitude=lon,
-        
+
     )
