@@ -203,7 +203,7 @@ def search_stations(query, limit=10):
             )
     )
 
-    print("SEARCH RESULTS:", results[:5])
+    #print("SEARCH RESULTS:", results[:5])
     # test
     print("FINAL SELECTION RESULTS:", results[:1])
         
@@ -429,6 +429,6 @@ def get_station_location_by_crs(crs):
     result = station.copy()
     result.pop("score", None)
 
-    print("TEST HERE", "Station name: ", station["name"], station["lat"], station["lon"])
+    print("Station name: ", station["name"],"Lat: ", station["lat"], "Lon: ", station["lon"])
     
     return result

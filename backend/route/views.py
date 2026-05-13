@@ -1,5 +1,3 @@
-from django.shortcuts import render
-
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
@@ -7,8 +5,6 @@ from .services.crsSearch import get_crs
 from .services.routeService import astar
 from .services.weather_routePath import get_route_weather
 
-from django.views.decorators.csrf import csrf_exempt
-from django.utils.decorators import method_decorator
 
 
 import json
@@ -72,12 +68,13 @@ def route_weather_view(request):
 
     start = data.get("start")
     end = data.get("end")
-    #scenario = data.get("scenario", "scenario1")
 
-    scenario = data.get("scenario", "scenario1").lower().strip()
+    scenario = data.get("scenario", "scenario1").strip().lower()
     
-    print("SCENARIO SELECT: ", scenario)
-    print("AVAILABLE SCENARIOs: ", railNetwork.keys())
+    # test debug purpose
+    #print("SCENARIO SELECT: ", scenario)
+    #print("AVAILABLE SCENARIOs: ", railNetwork.keys())
+
     start_crs = get_crs(start)
     end_crs = get_crs(end)
 
@@ -85,30 +82,27 @@ def route_weather_view(request):
         return Response({"error": "Invalid station"}, status=400)
     
     scenario_stations = railNetwork.get(scenario)
-
-    #if not scenario_stations:
-        #return Response({"error": "Invalid scenario"}, status=400)
     
-    if scenario_stations is None:
+    if not scenario_stations:
         return Response({
             "error": "Invalid scenario",
             "available": list(railNetwork.keys()),
             "received": scenario
         }, status=400)
     
-    # test
-    print("START CRS", start_crs)
-    print("END CRS", end_crs)
+    # test debug print
+    #print("START CRS", start_crs)
+    #print("END CRS", end_crs)
 
-    print("START EXISTS", start_crs in scenario_stations)
-    print("END EXISTS", end_crs in scenario_stations)
+    #print("START EXISTS", start_crs in scenario_stations)
+    #print("END EXISTS", end_crs in scenario_stations)
 
-    if(start_crs in scenario_stations):
-        print("START CONNECTIONS:", scenario_stations[start_crs])
+    #if(start_crs in scenario_stations):
+        #print("START CONNECTIONS:", scenario_stations[start_crs])
     
-    if(end_crs in scenario_stations):
-        print("END CONNECTIONS", scenario_stations[end_crs])
-        
+    #if(end_crs in scenario_stations):
+        #print("END CONNECTIONS", scenario_stations[end_crs])
+
     route = astar(scenario_stations, start_crs, end_crs)
 
     if not route:
@@ -124,8 +118,4 @@ def route_weather_view(request):
 
     return Response({
         "route": route_weather
-        #"start": start,
-        #"end": end,
-        #"scenario": scenario,
-        #"route": route_weather
     })

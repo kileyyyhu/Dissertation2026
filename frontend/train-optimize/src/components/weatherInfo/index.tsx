@@ -10,6 +10,7 @@ type Props = {
 };
 
 type weather = {
+    condition? : string;
     temperature?: number;
 
 };
@@ -76,6 +77,9 @@ export default function WeatherInfo({ start, end, scenario }:Props){
 
                             {/* weather info */}
                             <div className="mt-2 text-s">
+                                <p>
+                                    Condition: {station.weather?.condition ?? "Unknown"}
+                                </p>
                                 <p>
                                     Temperature: {" "}
                                     {station.weather?.temperature ?? "N/A"}°C

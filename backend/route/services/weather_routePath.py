@@ -1,40 +1,47 @@
-from .crsSearch import  get_station_location_by_crs
-from .weather import get_cached_weather, fetch_weather
+from .metofficeWeatherService import get_weather
+from .crsSearch import get_station_location_by_crs
+from .weather import WEATHER_CODES
 
-def get_route_weather(route_crs_list):
-    route_with_weather = []
+def get_route_weather(route):
+    result = []
 
-    for crs in route_crs_list:
+    for crs in route:
 
-        # station get the station lat lon 
         station = get_station_location_by_crs(crs)
 
-        # test
-        print("STATION GEOGRAPHICAL INFO: ", station)
-
         if not station:
-            print(f"MISSING STATION FOR CRS: {crs}")
             continue
 
         lat = station["lat"]
         lon = station["lon"]
 
-        # test
-        print(f"{station['name']} ({crs} => lat: {lat}, lon: {lon})")
+        raw_weather = get_weather(lat,lon)
 
-        weather = get_cached_weather(
-            lat,
-            lon,
-            fetch_weather
-        )
+        try:
+            ts = raw_weather["features"][0]["properties"]["timeSeries"][0]
 
-        route_with_weather.append({
+            condition_code = ts.get("significantWeatherCode")
+
+            weather_info = {
+                "temperature": ts.get("screenTemperature"),
+                "condition_code": condition_code
+            }
+        except Exception:
+            weather_info = {
+                "temperature": None,
+                "condition_code": None
+            }
+
+        result.append({
             "crs": crs,
             "name": station["name"],
             "lat": lat,
             "lon": lon,
-            "weather": weather
+            "weather": {
+                "temperature": weather_info["temperature"],
+                "condition": WEATHER_CODES.get(weather_info["condition_code"], "Unknown")
+            }
+
         })
-    # test
-    #print("Route CRS list: ", route_crs_list)
-    return route_with_weather
+    
+    return result
