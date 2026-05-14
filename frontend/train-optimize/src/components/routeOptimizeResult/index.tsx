@@ -55,68 +55,50 @@ export default function RouteOptimizeResult({route, start, end, scenario}:RouteO
         [start,end,scenario]
     );
 
-    const [weatherCache, setWeatherCache] = useState<Record<string, RouteNodeWithWeatherInfo[]>>({});
-
-    const[mode, setMode] = useState<"normal" | "weather_impact">("normal");
+    const [altRoute, setAltRoute] = useState<RouteNodeWithWeatherInfo[] | null>(null);
 
     const [loading, setLoading] = useState(false);
 
-    const isAltLoading = loading && mode === "weather_impact";
+    const showRoute = altRoute ?? route;
 
-    const showRoute = mode === "normal" ? route ?? [] : weatherCache[cache_key] ?? [];
-    
-    const weatherRisk = Math.max(
-        ...showRoute.map(node => node.weather?.risk_level ?? 1),
-    );
+    const weatherRisk = showRoute.length ? Math.max(...showRoute.map(n => n.weather?.risk_level ?? 1)) : 1;
+
+    const isAltLoading = loading;
     
     const handleRouteButton = async () => {
 
-        if(mode === "normal") {
-            setLoading(true);
+        if(altRoute) return;
 
-            try{
-                if(!weatherCache[cache_key]){
-                    // show the Find alternative route option
-                    const res = await fetch("http://127.0.0.1:8000/api/search/", {
-                        method: "POST",
-                        headers: {"Content-Type": "application/json"},
-                        body: JSON.stringify({
-                            start,
-                            end,
-                            scenario,
-                            mode: "weather_impact"
-                        })
-                    });
+        setLoading(true);
 
-                    if(!res.ok) {
-                        console.error("Route API failed")
-                        console.error(await res.text());
-                        return;
-                    }
+        try{
 
-                    const data = await res.json();
+            // show the Find alternative route option
+            const res = await fetch("http://127.0.0.1:8000/api/search/", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({
+                    start,
+                    end,
+                    scenario,
+                    mode: "weather_impact"
+                    })
+            });
 
-                    const stations = data.stations;
-
-                    setWeatherCache(prev => ({
-                        ...prev,
-                        [cache_key]: stations
-                    }));
-
-                    // switch mode after data is ready
-                    setMode("weather_impact");
-                } else{
-                    // already got the data
-                    setMode("weather_impact");
-                }  
-
-            }finally{
-                setLoading(false);
+            if(!res.ok) {
+                console.error("Route API failed")
+                console.error(await res.text());
+                return;
             }
-            
-        }else{
-            // show the Normal route option
-            setMode("normal");
+
+            const data = await res.json();
+
+            const stations = data.stations;
+
+            setAltRoute(stations);
+
+        }finally{
+            setLoading(false);
         }
     
     };
@@ -150,16 +132,13 @@ export default function RouteOptimizeResult({route, start, end, scenario}:RouteO
                 </p>
 
                 {/* Route display */}
-                <div className="mb-6">
-                    <p className="text-sm font-semibold mb-2">Route</p>
+                <div className="mb-6 grid grid-cols-2 gap-6">
 
-                    <div className="flex flex-col items-start gap-1 text-lg font-bold">
-                        {isAltLoading ? (
-                            <p className="text-white">
-                                Loading alternative route..
-                            </p>
-                        ):(
-                            showRoute.map((node,index) => (
+                    {/* Normal Route */}
+                    <div>
+                        <p className="text-sm font-semibold mb-2">Normal Route</p>
+                        <div className="flex flex-col items-start gap-1 text-lg font-bold">
+                            {route.map((node, index) => (
                                 <div key={node.crs} className="flex flex-col items-start">
                                     <span className={`
                                         ${getRiskColour(node.weather?.risk_level)}
@@ -167,15 +146,47 @@ export default function RouteOptimizeResult({route, start, end, scenario}:RouteO
                                     `}>
                                         {node.crs}
                                     </span>
-                                    {index !== showRoute.length-1 && (
+
+                                    {index !== route.length - 1 && (
                                         <span className="text-white font-bold ml-1">
                                             →
                                         </span>
                                     )}
                                 </div>
-                            ))
-                        )}
-                        
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* Weather Route */}
+                    <div>
+                        <p className="text-sm font-semibold mb-2">Weather Impact Route</p>
+
+                        <div className="flex flex-col items-start gap-1 text-lg font-bold">
+                            {loading && !altRoute ? (
+                                <p className="text-white">
+                                    Loading alternative routes...
+                                </p>
+                            ): altRoute ? (
+                                altRoute.map((node, index) => (
+                                    <div key={node.crs} className="flex flex-col items-start">
+                                        <span className={`
+                                            ${getRiskColour(node.weather?.risk_level)}
+                                            font-bold
+                                        `}>
+                                            {node.crs}
+                                        </span>
+
+                                        {index !== altRoute.length - 1 && (
+                                            <span className="text-white ml-1">
+                                                →
+                                            </span>
+                                        )}
+                                    </div>
+                                ))
+                            ):(
+                                <p className="text-white"> Click button to generate </p>
+                            )}
+                        </div>
                     </div>
                 </div>
                 <button 
@@ -185,9 +196,9 @@ export default function RouteOptimizeResult({route, start, end, scenario}:RouteO
                 >   
                     {loading
                         ? "Loading routes..."
-                        : mode === "normal"
-                            ?"Find alternative routes"
-                            :"Show normal routes"
+                        : altRoute
+                            ? "Show normal routes"
+                            : "Find alternative routes"
                     }                    
                 </button>
             </div>

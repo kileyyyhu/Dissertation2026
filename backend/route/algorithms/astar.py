@@ -2,8 +2,6 @@ import heapq
 from math import radians, sin, cos, sqrt, atan2
 from ..services.crsSearch import get_station_location_by_crs
 
-#def heuristic(node, end):
-    #return 0
 
 heuristic_cache = {}
 
@@ -45,31 +43,27 @@ def astar(rail_network, start, end):
     if start not in rail_network or end not in rail_network:
         return None
     
+    # f(n) = g(n) + h(n)
+    # weather risk will be consider in g(n)
+    g_score = { node: float("inf") for node in rail_network }
+    g_score[start] = 0
+
+    f_score_map = {start: 0.5 * heuristic(start, end)}
     priority_queue = []
 
     heapq.heappush(
         priority_queue, 
-        (heuristic(start, end), start)
+        (0 + 0.5 * heuristic(start, end), start)
     )
-    
+
     came_from = {}
 
-    # f(n) = g(n) + h(n)
-    g_score = { node: float("inf") for node in rail_network }
-    g_score[start] = 0
-
-    visited = set()
 
     while priority_queue:
         current_f, current_node = heapq.heappop(priority_queue)
 
-        if current_node in visited:
+        if current_f != f_score_map.get(current_node, float("inf")):
             continue
-
-        visited.add(current_node)
-
-        #test
-        #print("VISITING: ", current_node)
 
         if current_node == end:
             path = []
@@ -82,10 +76,7 @@ def astar(rail_network, start, end):
             path.append(start)
             path.reverse()
 
-            #test
-            #print("FINAL PATH: ", path)
-
-            return path
+            return list(path)
             
         for neighbor, cost in rail_network.get(current_node, {}).items():
             new_cost = g_score[current_node] + cost
@@ -95,8 +86,12 @@ def astar(rail_network, start, end):
 
                 g_score[neighbor] = new_cost
 
-                f_score = new_cost + heuristic(neighbor, end)
+                h = 0.5 * heuristic(neighbor, end)
 
-                heapq.heappush(priority_queue, (f_score, neighbor))
+                f_score = new_cost + h
+
+                f_score_map[neighbor] = f_score
+
+                heapq.heappush(priority_queue, (f_score,neighbor))
 
     return None

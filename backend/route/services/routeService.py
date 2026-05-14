@@ -53,7 +53,7 @@ def build_route_response(path):
     
     return result
 
-def get_weather_cost(graph,station_risk, alpha=15):
+def get_weather_cost(graph,station_risk):
 
     new_route = {}
 
@@ -66,8 +66,10 @@ def get_weather_cost(graph,station_risk, alpha=15):
                 station_risk.get(neighbor, 1)
             )
 
+            weather_penalty = 1 + (risk ** 2) * 0.4
+
             # weather level
-            new_route[node][neighbor] = cost + (alpha*risk)
+            new_route[node][neighbor] = cost * weather_penalty
     
     return new_route
 

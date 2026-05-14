@@ -22,7 +22,17 @@ WEATHER_CODES = {
     11: "Heavy rain shower",
     12: "Sleet shower",
     13: "Snow shower",
-    14: "Thunder shower"
+    14: "Thunder shower",
+    15: "Drizzle",
+    16: "Light rain",
+    17: "Heavy rain",
+    18: "Light snow",
+    19: "Heavy snow",
+    20: "Light sleet",
+    21: "Heavy sleet",
+    22: "Light snow shower",
+    23: "Heavy snow shower",
+    24: "Thunderstorm",
 }
 
 # Low: 1
@@ -46,7 +56,17 @@ weather_risk_map = {
     11: 3,
     12: 3,
     13: 3,
-    14: 3
+    14: 3,
+    15: 2,
+    16: 2,
+    17: 3,
+    18: 2,
+    19: 3,
+    20: 2,
+    21: 3,
+    22: 2,
+    23: 3,
+    24: 3
 }
 
 def parse_weather(data):
