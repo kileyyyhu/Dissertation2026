@@ -97,25 +97,31 @@ def get_route(start, end, scenario, mode = "normal"):
             
         }
     
-    cache_key = f"{scenario}"
+    elif mode == "weather_impact":
+    
+        cache_key = f"{scenario}"
 
-    if cache_key in weather_cache:
-        weather_risk = weather_cache[cache_key]
+        if cache_key in weather_cache:
+            weather_risk = weather_cache[cache_key]
 
-    else:
-        station_coords = build_station_coordinates(rail_network, scenario)
+        else:
+            station_coords = build_station_coordinates(rail_network, scenario)
 
-        weather_risk = get_station_weather_risk_map(station_coords)
+            weather_risk = get_station_weather_risk_map(station_coords)
 
-        weather_cache[cache_key] = copy.deepcopy(weather_risk)
+            weather_cache[cache_key] = copy.deepcopy(weather_risk)
 
-    weather_graph = get_weather_cost(rail_network, weather_risk)
+        weather_graph = get_weather_cost(rail_network, weather_risk)
 
-    alter_path = astar(weather_graph, start_crs, end_crs)
+        alter_path = astar(weather_graph, start_crs, end_crs)
+
+        return {
+            "mode": mode,
+            "path": alter_path,
+            "stations": build_route_response(alter_path) if alter_path else []
+        }
 
     return {
-        "mode": mode,
-        "path": alter_path,
-        "stations": build_route_response(alter_path) if alter_path else []
+        "error": "Invalid mode"
     }
 

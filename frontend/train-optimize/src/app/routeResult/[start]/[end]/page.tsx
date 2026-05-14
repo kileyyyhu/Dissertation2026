@@ -4,11 +4,22 @@ import WeatherInfo from "@/components/weatherInfo";
 import RouteOptimizeResult from "@/components/routeOptimizeResult";
 import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
-import { formatRoute, isValidRoute } from "@/lib/routeUtils";
 import { useSearchParams } from "next/navigation";
 
 type RouteNode = {
+    crs:string;
     name: string;
+    lat: number;
+    lon: number;
+};
+
+type WeatherInfo = {
+    condition?: string;
+    temperature?: number;
+};
+
+type RouteNodeWithWeatherInfo = RouteNode & {
+    weather?: WeatherInfo;
 };
 
 export default function RouteResultPage(){
@@ -19,7 +30,7 @@ export default function RouteResultPage(){
     
     const searchParams = useSearchParams();
     const scenario = searchParams.get("scenario")
-    const [route,setRoute] = useState<RouteNode[]>([]);
+    const [route,setRoute] = useState<RouteNodeWithWeatherInfo[]>([]);
 
     // Route Image
     const scenarioImagesMap: Record<string, string> ={
@@ -54,26 +65,20 @@ export default function RouteResultPage(){
 
                 console.log("API Response: ", data);
 
-                if(isValidRoute(data.route)){
-                    setRoute(formatRoute(data.route));
-                }else {
+                const routeData = data.route ?? data.stations ?? [];
+
+                if(Array.isArray(routeData)){
+                    setRoute(routeData);
+                }else{
                     setRoute([]);
                 }
             } catch (error) {
                 console.error("Route fail to fetch: ", error);
                 setRoute([]);
             }
-
-            //setRoute(data.route || []);
         }
         fetchRoute();
     }, [start, end, scenario]);
-
-    function handleFindAlternative(){
-        console.log("Find alternative route has clicked.");
-
-        // Call backend refresh new route
-    };
 
     return(
         <main className="min-h-screen flex">
@@ -91,7 +96,9 @@ export default function RouteResultPage(){
             <div className="w-full max-w-md p-6 flex flex-col gap-3">
                 <RouteOptimizeResult 
                     route={route} 
-                    onFindAlternative={handleFindAlternative}
+                    start={start}
+                    end={end}
+                    scenario={scenario || "scenario1"}
                 />
 
                 {scenarioImages && (

@@ -1,13 +1,14 @@
-export type RouteNode = {
-    name: string;
-};
+import type { RouteNode } from "@/types/route";
 
-export function formatRoute(route: string[]): RouteNode[]{
+export function formatRoute(route: any[]): RouteNode[]{
     return route.map((station) => ({
-        name:station
+        crs: station.crs,
+        name:station.name,
+        lat: station.lat,
+        lon: station.lon
     }));
 }
 
-export function isValidRoute(route: any): route is string [] {
-    return Array.isArray(route) && route.every(r => typeof r === "string");
+export function isValidRoute(route: any): route is any [] {
+    return Array.isArray(route);
 }

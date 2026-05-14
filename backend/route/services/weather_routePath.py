@@ -5,15 +5,17 @@ from .weather import WEATHER_CODES
 def get_route_weather(route):
     result = []
 
-    for crs in route:
+    for station in route:
 
-        station = get_station_location_by_crs(crs)
+        crs = station["crs"]
 
-        if not station:
+        location = get_station_location_by_crs(crs)
+
+        if not location:
             continue
 
-        lat = station["lat"]
-        lon = station["lon"]
+        lat = location["lat"]
+        lon = location["lon"]
 
         raw_weather = get_weather(lat,lon)
 
@@ -34,7 +36,7 @@ def get_route_weather(route):
 
         result.append({
             "crs": crs,
-            "name": station["name"],
+            "name": location["name"],
             "lat": lat,
             "lon": lon,
             "weather": {
