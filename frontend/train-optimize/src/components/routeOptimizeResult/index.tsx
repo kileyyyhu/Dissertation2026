@@ -6,6 +6,7 @@ import { useMemo } from "react";
 type WeatherInfo = {
     condition?: string;
     temperature?: number;
+    risk_level?: number;
 };
 
 type RouteNode = {
@@ -29,6 +30,26 @@ type RouteOptimizeResultProps = {
 
 export default function RouteOptimizeResult({route, start, end, scenario}:RouteOptimizeResultProps){
     
+    // Highlight weather risk station with colour
+    // Risk_level = 3, Red
+    // Risk_level = 2, Yellow
+    // Risk_level = 1, White, unchanged
+    function getRiskColour(risk_level?: number){
+        switch(risk_level) {
+            // Low
+            default:
+                return "text-white";
+
+            // Medium
+            case 2:
+                return "text-yellow-400";
+            
+            // High
+            case 3:
+                return "text-red-400";
+            
+        }
+    }
     const cache_key = useMemo(
         () => `${start}-${end}-${scenario}`,
         [start,end,scenario]
@@ -44,6 +65,9 @@ export default function RouteOptimizeResult({route, start, end, scenario}:RouteO
 
     const showRoute = mode === "normal" ? route ?? [] : weatherCache[cache_key] ?? [];
     
+    const weatherRisk = Math.max(
+        ...showRoute.map(node => node.weather?.risk_level ?? 1),
+    );
     
     const handleRouteButton = async () => {
 
@@ -104,8 +128,26 @@ export default function RouteOptimizeResult({route, start, end, scenario}:RouteO
             <div className="bg-cardbackground p-8 rounded-2xl w-full max-w-md text-white">
                 {/* Title */}
                 <h1 className="text-white text-2xl mb-6 font-bold">Route optimization result</h1>
-                <p className="text-white text-2xl mb-6 font-bold">Test message1</p>
-                <p className="text-white text-2xl mb-6 font-bold">Test weather message2</p>
+                <p className="text-white text-2xl mb-6 font-bold">
+                    {
+                        weatherRisk === 1
+                        ? "Congrat! Your journey was not affected"
+                        : weatherRisk === 2
+                            ? "Minor delays possible"
+                            : "Delays/Disruptions are likely to happen"
+                    }
+                </p>
+                <p className="text-white text-2xl mb-6 font-bold">
+                    Classified as 
+                    {
+                        weatherRisk === 1
+                        ? " Low "
+                        : weatherRisk === 2
+                            ? " Medium "
+                            : " High "
+                    }
+                    weather impact
+                </p>
 
                 {/* Route display */}
                 <div className="mb-6">
@@ -119,7 +161,12 @@ export default function RouteOptimizeResult({route, start, end, scenario}:RouteO
                         ):(
                             showRoute.map((node,index) => (
                                 <div key={node.crs} className="flex flex-col items-start">
-                                    <span>{node.crs}</span>
+                                    <span className={`
+                                        ${getRiskColour(node.weather?.risk_level)}
+                                        font-bold
+                                    `}>
+                                        {node.crs}
+                                    </span>
                                     {index !== showRoute.length-1 && (
                                         <span className="text-white font-bold ml-1">
                                             →

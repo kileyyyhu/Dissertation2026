@@ -62,9 +62,19 @@ export default function WeatherInfo({ start, end, scenario }:Props){
                 
                 const data = await res.json();
                 
-                setRouteWeather(data.stations ?? []);
+                if(!controller.signal.aborted){
+                    setRouteWeather(data.stations ?? []);
+                }
+                
 
-            } finally {
+            } catch (err:any){
+                if(err.name === "AbortError"){
+                    return;
+                }
+                console.error("Fetch failed:", err);
+            }
+            
+            finally {
                 setLoading(false);
             }
         }

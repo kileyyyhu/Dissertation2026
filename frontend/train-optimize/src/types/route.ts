@@ -8,6 +8,7 @@ export type RouteNode = {
 export type WeatherInfo = {
     condition?: string;
     temperature?: number;
+    risk_level?: number;
 };
 
 export type RouteNodeWithWeatherInfo = RouteNode & {
