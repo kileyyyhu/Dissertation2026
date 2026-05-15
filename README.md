@@ -1,12 +1,4 @@
-<<<<<<< HEAD
-
-# Optimization Train Routes Planning Using Real-Time Train and Weather Data - Dissertation2026 - Yingtong Hu 6845068
-
-=======
-
 # Optimization Train Routes Planning Using Train and Real-Time Weather Data - Dissertation2026 - Yingtong Hu 6845068
-
-> > > > > > > backend
 
 ## Getting started
 
@@ -48,20 +40,6 @@ Use the built-in continuous integration in GitLab.
 - [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
 - [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
 
----
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-
-# Optimization Train Routes Planning Using Train and Real-Time Weather Data - Dissertation2026 - Yingtong Hu 6845068
-
 ## Description
 
 This project provides a commuting web application that allows users to check train route in two scenarios specifically.
@@ -71,22 +49,24 @@ Scenario 2 - Southampton to Ascot
 - List of related stations is shown below:
 
 Scenario 1 (stations)
-Wokingham - WKM
-Ascot - ACT
-Virginia Water - VIR
-Waterloo - WAT
-Woking - WOK
-Guildford - GLD
-Aldershot - AHT
+
+- Wokingham - WKM
+- Ascot - ACT
+- Virginia Water - VIR
+- Waterloo - WAT
+- Woking - WOK
+- Guildford - GLD
+- Aldershot - AHT
 
 Scenario 2 (stations)
-Reading - RDG
-Ascot - ACT
-Waterloo - WAT
-Clapham Junction - CLJ
-Woking - WOK
-Ash Vale - AHV
-Southamption - SOU
+
+- Reading - RDG
+- Ascot - ACT
+- Waterloo - WAT
+- Clapham Junction - CLJ
+- Woking - WOK
+- Ash Vale - AHV
+- Southamption - SOU
 
 Detailed edge costs are provided in dissertation report
 
@@ -150,6 +130,7 @@ Weather info component is completed, weather information for each passing statio
 
 Optimize route component is half completed, fastest (normal) route path is available but the alternative route that consider the weather risk is not display correctly. Implementation is done but the weather cost might not be large enough to changing the original route, or perhaps the number of stations in rail network graph file (rail_network.json) are too small. The edge cost still take large impact on selecting route.
 
-Normal route and weather impact route are display correctly on optimize route component. It contains two messages: 1. level of train delay (Low/Med/High) based on the weather impact(Low/Med/High)
+Normal route and weather impact route are display correctly on optimize route component. It contains two messages:
 
-    2. level of weather condition (Low/Med/High)
+1.  level of train delay (Low/Med/High) based on the weather impact(Low/Med/High)
+2.  level of weather condition (Low/Med/High)
