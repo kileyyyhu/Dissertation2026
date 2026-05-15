@@ -84,7 +84,12 @@ On some READMEs, you may see small images that convey metadata, such as whether 
 
 ## Visuals
 
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+Supporting images: screenshots for Home page and Result page
+
+<p align= "center">
+    <img src= "supportingImages/actualHomepage.png" width = "700">
+    <img src= "supportingImages/actualResultpage.png" width = "700">
+</p>
 
 ## Installation
 
