@@ -57,7 +57,9 @@ Scenario 1 (stations)
 - Woking - WOK
 - Guildford - GLD
 - Aldershot - AHT
-
+<p align= "center">
+    <img src= "supportingImages/rail_network_graph1.png" width = "700">
+</p>
 Scenario 2 (stations)
 
 - Reading - RDG
@@ -67,7 +69,9 @@ Scenario 2 (stations)
 - Woking - WOK
 - Ash Vale - AHV
 - Southamption - SOU
-
+<p align= "center">
+    <img src= "supportingImages/rail_network_graph2.png" width = "700">
+</p>
 Detailed edge costs are provided in dissertation report
 
 Data provided by API via Met Office with it weather forecast information. Datasets for train station CRS and geographical lat/lon data. Optimizing route result will display estimated level of delay risk based on weather condition, with level of weather impact risk as well.
